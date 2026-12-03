@@ -4,7 +4,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.context.annotation.Configuration;
-import org.springframework.modulith.events.IncompleteEventPublications;
+import org.springframework.modulith.events.FailedEventPublications;
 import org.springframework.modulith.events.ResubmissionOptions;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -22,15 +22,15 @@ class FailedEventResubmission {
 
 	static final Duration MIN_AGE = Duration.ofMinutes(5);
 
-	private final IncompleteEventPublications publications;
+	private final FailedEventPublications publications;
 
-	FailedEventResubmission(IncompleteEventPublications publications) {
+	FailedEventResubmission(FailedEventPublications publications) {
 		this.publications = publications;
 	}
 
 	@Scheduled(initialDelay = 5, fixedDelay = 5, timeUnit = TimeUnit.MINUTES)
 	void resubmitFailedPublications() {
-		publications.resubmitIncompletePublications(ResubmissionOptions.defaults().withMinAge(MIN_AGE));
+		publications.resubmit(ResubmissionOptions.defaults().withMinAge(MIN_AGE));
 	}
 
 }
