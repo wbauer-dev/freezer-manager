@@ -1,14 +1,15 @@
 # Serves the app, the API and Keycloak under one HTTPS address: ${FREEZER_URL}
 # (nginx's image fills in ${FREEZER_URL} at start; nginx variables like $host stay as they are).
 
+# nginx does not run as root, so it listens on ports above 1024; docker-compose.yml publishes them.
 server {
-    listen 80;
+    listen 8080;
     server_name _;
     return 301 ${FREEZER_URL}$request_uri;
 }
 
 server {
-    listen 443 ssl;
+    listen 8443 ssl;
     http2 on;
     server_name _;
     root /usr/share/nginx/html;

@@ -75,12 +75,12 @@ services:
     environment:
       FREEZER_URL: ${FREEZER_URL:-https://localhost:8443}
     ports:
-      - "8443:443"
+      - "8443:8443"
       # Plain HTTP only redirects to FREEZER_URL.
-      - "8000:80"
+      - "8000:8080"
     volumes:
       # A self-signed certificate is created here on first start. To use your own, put tls.crt and
-      # tls.key into a directory and mount it here instead.
+      # tls.key into a directory and mount it here instead; nginx runs as uid 101 and must be able to read them.
       - nginx-certs:/etc/nginx/certs
     depends_on:
       - backend
