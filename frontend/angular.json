@@ -93,7 +93,17 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": [
+              "src/app/**/*.ts"
+            ],
+            "coverageReporters": [
+              "text-summary",
+              "html",
+              "json-summary"
+            ]
+          }
         },
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n",

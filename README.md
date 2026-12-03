@@ -166,7 +166,7 @@ phone cannot reach (and cannot log in to), so stickers printed there link to
 
 ```bash
 cd backend && ./mvnw verify                # needs Docker (Testcontainers)
-cd frontend && npm test -- --watch=false
+cd frontend && npm test -- --watch=false   # add --coverage for a coverage report
 ```
 
 - **Domain tests** check aggregates and value objects as plain Java — no Spring, no database.
@@ -177,10 +177,13 @@ cd frontend && npm test -- --watch=false
 - **Translation tests** fail when a language misses a text.
 - `./mvnw verify` also checks the code style (Checkstyle) and runs a static analysis (PMD);
   violations fail the build. Skip them while experimenting with `-Dcheckstyle.skip -Dpmd.skip`.
+- Test coverage: `./mvnw verify` writes a JaCoCo report to `backend/target/site/jacoco/`,
+  `npm test -- --watch=false --coverage` one to `frontend/coverage/freezer-frontend/`.
 
 [GitHub Actions](.github/workflows/ci.yml) runs all of this on every push and pull request,
 and also checks the frontend's formatting and that new texts were extracted for translation. It
-builds both container images and checks nginx's configuration.
+builds both container images and checks nginx's configuration. Each run's summary page shows the
+coverage of backend and frontend, and both HTML reports can be downloaded there as artifacts.
 
 ## Call the API with curl
 

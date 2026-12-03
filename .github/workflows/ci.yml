@@ -28,6 +28,21 @@ jobs:
           cache: maven
       # Checkstyle, unit, module, architecture and integration tests (Testcontainers uses the runner's Docker), PMD.
       - run: ./mvnw -B -ntp verify
+      - name: Coverage summary
+        run: |
+          awk -F, 'function pct(missed, covered) { return sprintf("%.1f %% (%d / %d)", 100 * covered / (missed + covered), covered, missed + covered) }
+            NR > 1 { im += $4; ic += $5; bm += $6; bc += $7; lm += $8; lc += $9; mm += $12; mc += $13 }
+            END {
+              print "### Backend coverage\n"
+              print "| Lines | Branches | Methods | Instructions |"
+              print "|---|---|---|---|"
+              print "| " pct(lm, lc) " | " pct(bm, bc) " | " pct(mm, mc) " | " pct(im, ic) " |"
+            }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-coverage
+          path: backend/target/site/jacoco/
       - name: Keep reports of a failed build
         if: failure()
         uses: actions/upload-artifact@v7
@@ -62,7 +77,19 @@ jobs:
             echo "::error::Texts changed. Run 'npm run i18n:extract' and translate the new messages."
             exit 1
           }
-      - run: npm test -- --watch=false
+      - run: npm test -- --watch=false --coverage
+      - name: Coverage summary
+        run: |
+          jq -r 'def pct: "\(.pct) % (\(.covered) / \(.total))";
+            .total | "### Frontend coverage\n",
+            "| Lines | Branches | Functions | Statements |", "|---|---|---|---|",
+            "| \(.lines | pct) | \(.branches | pct) | \(.functions | pct) | \(.statements | pct) |"' \
+            coverage/freezer-frontend/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/freezer-frontend/
       - run: npm run build
 
   images:
