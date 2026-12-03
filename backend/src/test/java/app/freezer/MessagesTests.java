@@ -69,12 +69,12 @@ class MessagesTests {
 		for (var bundle : BUNDLES) {
 			var english = load(bundle);
 			var translated = load(bundle + "_" + language);
-			for (var code : english.stringPropertyNames()) {
-				var text = translated.getProperty(code);
-				if (text != null && !placeholders(text).equals(placeholders(english.getProperty(code)))) {
-					different.put(code, text);
-				}
-			}
+			// Only texts both have: a missing one is reported by everyLanguageHasEveryMessage.
+			translated.stringPropertyNames().stream()
+					.filter(english::containsKey)
+					.filter(code -> !placeholders(translated.getProperty(code))
+							.equals(placeholders(english.getProperty(code))))
+					.forEach(code -> different.put(code, translated.getProperty(code)));
 		}
 		assertThat(different).as("messages in %s with other placeholders than in English", language).isEmpty();
 	}
