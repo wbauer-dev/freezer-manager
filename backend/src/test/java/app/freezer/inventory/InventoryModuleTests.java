@@ -150,31 +150,26 @@ class InventoryModuleTests {
 		var transaction = new TransactionTemplate(transactions);
 
 		try (var members = Executors.newVirtualThreadPerTaskExecutor()) {
-			try {
-				// Alice freezes peas into the top drawer; her transaction has not committed yet …
-				var freezing = members.submit(() -> transaction.execute(status -> {
-					var itemId = items.freeze(alice, freezePeasInto(top));
-					frozen.countDown();
-					awaitUninterruptibly(commit);
-					return itemId;
-				}));
-				assertThat(frozen.await(10, TimeUnit.SECONDS)).isTrue();
+			// Alice freezes peas into the top drawer; her transaction has not committed yet …
+			var freezing = members.submit(() -> transaction.execute(status -> {
+				var itemId = items.freeze(alice, freezePeasInto(top));
+				frozen.countDown();
+				awaitCommit(commit);
+				return itemId;
+			}));
+			assertThat(frozen.await(10, TimeUnit.SECONDS)).isTrue();
 
-				// … when Bob removes the top drawer. He waits for her, then sees the peas.
-				var bob = HouseholdMembers.member(alice.householdId(), UserId.of("bob"), "Bob");
-				var removing = members.submit(() -> freezers.removeCompartment(bob, kitchen, top));
-				assertThatThrownBy(() -> removing.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
-				commit.countDown();
+			// … when Bob removes the top drawer. He waits for her, then sees the peas.
+			var bob = HouseholdMembers.member(alice.householdId(), UserId.of("bob"), "Bob");
+			var removing = members.submit(() -> freezers.removeCompartment(bob, kitchen, top));
+			assertThatThrownBy(() -> removing.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+			commit.countDown();
 
-				assertThat(freezing.get(10, TimeUnit.SECONDS)).isNotNull();
-				assertThatThrownBy(() -> removing.get(10, TimeUnit.SECONDS))
-						.isInstanceOf(ExecutionException.class)
-						.cause().isInstanceOf(InventoryRuleViolation.class)
-						.hasMessage("inventory.compartment.not-empty");
-			}
-			finally {
-				commit.countDown();
-			}
+			assertThat(freezing.get(10, TimeUnit.SECONDS)).isNotNull();
+			assertThatThrownBy(() -> removing.get(10, TimeUnit.SECONDS))
+					.isInstanceOf(ExecutionException.class)
+					.cause().isInstanceOf(InventoryRuleViolation.class)
+					.hasMessage("inventory.compartment.not-empty");
 		}
 	}
 
@@ -191,9 +186,13 @@ class InventoryModuleTests {
 		return new FreezeCommand(peas, kitchen, compartment, 1, null, LocalDate.now(), null, null, null, null);
 	}
 
-	private static void awaitUninterruptibly(CountDownLatch latch) {
+	/**
+	 * Holds a transaction open until the test lets it commit. Gives up after 10 seconds, so that the executor, which
+	 * waits for its tasks when it is closed, does not hang a test that failed before letting the transaction commit.
+	 */
+	private static void awaitCommit(CountDownLatch commit) {
 		try {
-			latch.await();
+			commit.await(10, TimeUnit.SECONDS);
 		}
 		catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
