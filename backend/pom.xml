@@ -23,6 +23,8 @@
 		<checkstyle.version>14.4.0</checkstyle.version>
 		<maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
 		<pmd.version>7.29.0</pmd.version>
+		<!-- Test coverage report, written by every "./mvnw verify" -->
+		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 	</properties>
 
 	<dependencies>
@@ -307,6 +309,27 @@
 						<id>pmd</id>
 						<goals>
 							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<!-- Test coverage of all tests run by Surefire; "./mvnw verify" writes the report to target/site/jacoco -->
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco-maven-plugin.version}</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
 						</goals>
 					</execution>
 				</executions>
