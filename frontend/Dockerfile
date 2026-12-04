@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # ---- Serve: the app, with /api and Keycloak behind the same HTTPS address ----
-FROM nginx:1.30-alpine
+FROM nginx:1.31-alpine
 # The base image lags behind Alpine's security fixes between its releases: take those published since.
 # nginx runs as user nginx, not root: it listens on unprivileged ports (8080, 8443) and writes only to its cache,
 # the configuration rendered from the template at start, its pid file in /tmp and the certificate directory.
