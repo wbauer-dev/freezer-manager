@@ -12,7 +12,7 @@ name: freezer
 
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_DB: freezer
       POSTGRES_USER: freezer
