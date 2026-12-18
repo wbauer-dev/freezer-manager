@@ -30,7 +30,7 @@ services:
       retries: 10
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.3
     # The realm is imported on the first start, when the data volume is still empty; later starts keep the accounts.
     command: ["start-dev", "--import-realm"]
     environment:
